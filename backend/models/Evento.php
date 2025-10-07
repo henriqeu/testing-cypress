@@ -16,10 +16,8 @@ class Evento {
      * Lista todos os eventos ativos
      */
     public function listarAtivos() {
-        $sql = "SELECT * FROM {$this->table} 
-                WHERE status = 'ativo' AND data_evento > NOW()
-                ORDER BY data_evento ASC";
-        
+        $sql = "SELECT * FROM {$this->table}";
+
         return $this->db->query($sql);
     }
 

@@ -20,6 +20,7 @@ export class IngressoService {
   };
 
   constructor(private http: HttpClient) {
+    console.log(this.eventos)
     this.carregarEventos();
   }
 
@@ -35,9 +36,25 @@ export class IngressoService {
    * Carrega eventos da API
    */
   private carregarEventos(): void {
-  // Retorna sempre dados mockados
-  const eventosMock = this.getEventosLocais();
-  this.eventos.next(eventosMock);
+    this.http.get<any>(`${this.API_URL}/eventos`, this.httpOptions)
+      .pipe(
+        map(response => {
+             console.log('entrou no map');
+          if (response.success && response.data) {
+            return response.data.map((evento: any) => ({
+              ...evento,
+              data: new Date(evento.data_evento),
+              valor: parseFloat(evento.valor)
+            }));
+          }
+          return [];
+        }),
+        catchError(() => of([]))
+      )
+      .subscribe(eventos => {
+        console.log(eventos);
+        this.eventos.next(eventos);
+      });
   }
 
   /**
@@ -225,44 +242,7 @@ export class IngressoService {
     return qrCodeUrl;
   }
 
-  /**
-   * Eventos locais (fallback)
-   */
-  private getEventosLocais(): Evento[] {
-    return [
-      {
-        id: '1',
-        nome: 'Festival de Música Rock',
-        descricao: 'O maior festival de rock da região com bandas nacionais e internacionais',
-        data: new Date('2024-12-15T20:00:00'),
-        local: 'Arena Central - São Paulo',
-        capacidade: 10000,
-        valor: 150.00,
-        categoria: 'Música',
-        imagem: 'assets/rock-festival.jpg'
-      },
-      {
-        id: '2',
-        nome: 'Workshop de Programação',
-        descricao: 'Aprenda as tecnologias mais modernas do mercado',
-        data: new Date('2024-11-20T09:00:00'),
-        local: 'Centro de Convenções - Rio de Janeiro',
-        capacidade: 500,
-        valor: 80.00,
-        categoria: 'Educação'
-      },
-      {
-        id: '3',
-        nome: 'Peça Teatral: O Fantasma da Ópera',
-        descricao: 'O clássico musical em cartaz com elenco nacional',
-        data: new Date('2024-11-10T19:30:00'),
-        local: 'Teatro Municipal - Belo Horizonte',
-        capacidade: 800,
-        valor: 120.00,
-        categoria: 'Teatro'
-      }
-    ];
-  }
+  // ...existing code...
 
   // Métodos utilitários
   private gerarId(): string {
